@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>童小美下班倒计时</title>
+  <title>童小美下班倒计时 </title>
   <style>
     * {
       margin: 0;
@@ -12,7 +12,7 @@
     }
 
     body {
-      background: linear-gradient(135deg, #fff9f9 0%, #e6f2ff 100%);
+      background: linear-gradient(135deg, #fff0f5 0%, #e6f2ff 100%);
       font-family: "Helvetica Neue", "Microsoft YaHei", sans-serif;
       min-height: 100vh;
       display: flex;
@@ -20,6 +20,8 @@
       align-items: center;
       padding: 20px;
       color: #333;
+      overflow: hidden;
+      position: relative;
     }
 
     .container {
@@ -30,11 +32,13 @@
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
       max-width: 520px;
       width: 100%;
+      z-index: 10;
+      position: relative;
     }
 
     h1 {
       color: #e74c3c;
-      font-size: 26px;
+      font-size: 28px;
       margin-bottom: 25px;
       line-height: 1.4;
       font-weight: bold;
@@ -55,52 +59,52 @@
     }
 
     .number {
-      font-size: 34px;
+      font-size: 36px;
       font-weight: bold;
       color: #2980b9;
       background: #f0f9ff;
-      width: 65px;
-      height: 65px;
+      width: 70px;
+      height: 70px;
       display: flex;
       justify-content: center;
       align-items: center;
-      border-radius: 12px;
-      box-shadow: inset 0 -3px 0 rgba(41, 128, 185, 0.2);
+      border-radius: 14px;
+      box-shadow: inset 0 -4px 0 rgba(41, 128, 185, 0.25);
     }
 
     .label {
-      font-size: 13px;
+      font-size: 14px;
       color: #7f8c8d;
       margin-top: 6px;
     }
 
     .total-info {
       background: #f8f9ff;
-      padding: 12px;
+      padding: 14px;
       border-radius: 10px;
       margin: 15px 0;
-      font-size: 15px;
+      font-size: 16px;
       color: #2c3e50;
-      border-left: 4px solid #3498db;
+      border-left: 4px solid #e74c3c;
     }
 
     .liberation {
       color: #e67e22;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: bold;
-      margin-top: 10px;
+      margin-top: 12px;
       animation: bounce 2s infinite;
     }
 
     @keyframes bounce {
       0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-      40% { transform: translateY(-8px); }
-      60% { transform: translateY(-4px); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
     }
 
     .finished {
       color: #27ae60;
-      font-size: 28px;
+      font-size: 30px;
       font-weight: bold;
       margin: 20px 0;
       animation: pulse 1.5s infinite;
@@ -108,7 +112,7 @@
 
     @keyframes pulse {
       0% { transform: scale(1); }
-      50% { transform: scale(1.05); }
+      50% { transform: scale(1.08); }
       100% { transform: scale(1); }
     }
 
@@ -117,88 +121,311 @@
       color: #95a5a6;
       font-size: 12px;
     }
+
+    /* 下班按钮 */
+    #goHomeBtn {
+      margin-top: 20px;
+      padding: 12px 30px;
+      font-size: 18px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #ff6b6b, #ff4d6d);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(255, 77, 109, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    #goHomeBtn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(255, 77, 109, 0.6);
+    }
+
+    /* 弹窗遮罩 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    /* 弹窗内容 */
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 90%;
+      width: 320px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      position: relative;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-content h2 {
+      font-size: 22px;
+      color: #e74c3c;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .modal-btn {
+      padding: 10px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #4ecdc4, #55efc4);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 10px rgba(85, 239, 196, 0.5);
+    }
+
+    /* 烟花粒子 */
+    .firework {
+      position: absolute;
+      font-size: 26px; /* 固定为 26px */
+      pointer-events: none;
+      opacity: 1;
+      z-index: 10;
+      user-select: none;
+      left: 0;
+      top: 0;
+      filter: drop-shadow(0 0 8px currentColor);
+    }
+
+    .trail {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.6;
+      z-index: 5;
+      animation: fadeOutTrail 1.2s forwards;
+    }
+
+    @keyframes explodeHeart {
+      0% {
+        transform: translate(0, 0) scale(0.1);
+        opacity: 1;
+      }
+      100% {
+        transform: var(--tx) var(--ty) scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    @keyframes fadeOutTrail {
+      0% { opacity: 0.8; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.2); }
+    }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <h1>⏳ 距离童小美下班还剩</h1>
+    <h1>💖 距离童小美下班还剩</h1>
 
-    <div id="countdown" class="countdown">
-      <!-- 倒计时数字 -->
-    </div>
+    <div id="countdown" class="countdown"></div>
 
-    <div id="totalInfo" class="total-info">
-      <!-- 总分钟、总秒数 -->
-    </div>
+    <div id="totalInfo" class="total-info"></div>
 
-    <div class="liberation">马上马上就要解放啦！！</div>
+    <div class="liberation">马上就要解放啦～</div>
+
+    <button id="goHomeBtn">我下班啦！</button>
 
     <div id="finished" class="finished" style="display:none;">
-      🎉 童小美已下班！自由万岁！
+      🎉 童小美下班啦！心花怒放！
     </div>
 
     <footer>下班时间：2025年12月6日 18:00</footer>
   </div>
 
   <script>
-    // 目标时间：2025-12-06 18:00:00
+    // === 倒计时逻辑 ===
     const targetDate = new Date('2025-12-06T18:00:00').getTime();
+    let countdownActive = true;
+
+    const shapes = ['❤️', '💖', '💗', '💕', '💞', '💘', '✨', '🌟', '💫'];
+    const colors = ['#ff4d6d', '#ff758f', '#ff9aa2', '#ffb3c6', '#ffc2d1', '#ffd1dc', '#ff6b9d'];
+
+    function createHeartExplosion(centerX, centerY, particleCount = 100, speedFactor = 1.0) {
+      for (let i = 0; i < particleCount; i++) {
+        const el = document.createElement('div');
+        el.className = 'firework';
+        el.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        el.style.color = color;
+        el.style.left = `${centerX}px`;
+        el.style.top = `${centerY}px`;
+
+        // 心形轨迹（极坐标公式）
+        const t = (i / particleCount) * Math.PI * 2;
+        const r = 1 - Math.sin(t);
+        const distance = (120 + Math.random() * 160) * speedFactor; // 调整飞出距离更协调
+        const tx = r * Math.cos(t) * distance;
+        const ty = -r * Math.sin(t) * distance;
+
+        el.style.setProperty('--tx', `${tx}px`);
+        el.style.setProperty('--ty', `${ty}px`);
+
+        const duration = 400 + Math.random() * 500;
+        el.style.animation = `explodeHeart ${duration}ms cubic-bezier(0.1, 0.9, 0.3, 1) forwards`;
+        document.body.appendChild(el);
+
+        // 拖尾光效
+        const trailCount = 2 + Math.floor(Math.random() * 3);
+        for (let j = 1; j <= trailCount; j++) {
+          setTimeout(() => {
+            const trailEl = document.createElement('div');
+            trailEl.className = 'trail';
+            trailEl.style.backgroundColor = color;
+            trailEl.style.left = `${centerX + (tx * j) / trailCount}px`;
+            trailEl.style.top = `${centerY + (ty * j) / trailCount}px`;
+            document.body.appendChild(trailEl);
+            setTimeout(() => {
+              if (trailEl.parentNode) trailEl.remove();
+            }, 1200);
+          }, j * 70);
+        }
+
+        setTimeout(() => {
+          if (el.parentNode) el.remove();
+        }, duration);
+      }
+    }
+
+    function scheduleRandomFirework() {
+      if (!countdownActive) return;
+      setTimeout(() => {
+        if (countdownActive) {
+          const x = Math.random() * window.innerWidth;
+          const y = Math.random() * window.innerHeight;
+          const count = 70 + Math.floor(Math.random() * 61); // 70 ~ 130
+          createHeartExplosion(x, y, count, 1.2);
+          scheduleRandomFirework();
+        }
+      }, 1000 + Math.random() * 2000);
+    }
 
     function updateCountdown() {
       const now = new Date().getTime();
       const diff = targetDate - now;
-
       if (diff <= 0) {
+        countdownActive = false;
         document.getElementById('countdown').style.display = 'none';
         document.getElementById('totalInfo').style.display = 'none';
         document.querySelector('.liberation').style.display = 'none';
+        document.getElementById('goHomeBtn').style.display = 'none';
         document.getElementById('finished').style.display = 'block';
+
+        // 结束烟花
+        for (let i = 0; i < 10; i++) {
+          setTimeout(() => {
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight;
+            const bigCount = 90 + Math.floor(Math.random() * 40); // 90~130
+            createHeartExplosion(x, y, bigCount, 1.4);
+          }, i * 100);
+        }
         return;
       }
 
-      // 计算各部分
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
       const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-      // 总分钟数和总秒数（取整）
       const totalMinutes = Math.floor(diff / (1000 * 60));
       const totalSeconds = Math.floor(diff / 1000);
-
-      // 格式化两位数
       const format = num => num.toString().padStart(2, '0');
 
-      // 更新倒计时
       document.getElementById('countdown').innerHTML = `
-        <div class="time-unit">
-          <div class="number">${days}</div>
-          <div class="label">天</div>
-        </div>
-        <div class="time-unit">
-          <div class="number">${format(hours)}</div>
-          <div class="label">时</div>
-        </div>
-        <div class="time-unit">
-          <div class="number">${format(minutes)}</div>
-          <div class="label">分</div>
-        </div>
-        <div class="time-unit">
-          <div class="number">${format(seconds)}</div>
-          <div class="label">秒</div>
-        </div>
+        <div class="time-unit"><div class="number">${days}</div><div class="label">天</div></div>
+        <div class="time-unit"><div class="number">${format(hours)}</div><div class="label">时</div></div>
+        <div class="time-unit"><div class="number">${format(minutes)}</div><div class="label">分</div></div>
+        <div class="time-unit"><div class="number">${format(seconds)}</div><div class="label">秒</div></div>
       `;
-
-      // 更新总分钟/秒
-      document.getElementById('totalInfo').innerHTML = `
-        还剩 <strong>${totalMinutes}</strong> 分钟，
-        或 <strong>${totalSeconds}</strong> 秒！
-      `;
+      document.getElementById('totalInfo').innerHTML = `还剩 <strong>${totalMinutes}</strong> 分钟，或 <strong>${totalSeconds}</strong> 秒！`;
     }
 
+    // === 整蛊弹窗逻辑 ===
+    const messages = [
+      "谁让你下班了？",
+      "谁让你想了？",
+      "谁让你点“我想”了？",
+      "谁给你的勇气？梁静茹吗？",
+      "你以为点几下就能跑？",
+      "乖乖等到倒计时结束再下班吧～\n童小美小宝 💖"
+    ];
+
+    let currentStep = 0;
+
+    function showPopup() {
+      if (currentStep >= messages.length) return;
+
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.id = 'popupOverlay';
+
+      const content = document.createElement('div');
+      content.className = 'modal-content';
+      content.innerHTML = `<h2>${messages[currentStep]}</h2>`;
+
+      if (currentStep < messages.length - 1) {
+        const btn = document.createElement('button');
+        btn.className = 'modal-btn';
+        btn.textContent = "我想";
+        btn.onclick = () => {
+          currentStep++;
+          document.body.removeChild(overlay);
+          showPopup();
+        };
+        content.appendChild(btn);
+      } else {
+        setTimeout(() => {
+          if (overlay.parentNode) document.body.removeChild(overlay);
+        }, 4000);
+      }
+
+      overlay.appendChild(content);
+      document.body.appendChild(overlay);
+      document.body.style.overflow = 'hidden';
+
+      overlay.onclick = (e) => {
+        if (e.target === overlay && currentStep >= messages.length - 1) {
+          document.body.removeChild(overlay);
+          document.body.style.overflow = '';
+        }
+      };
+    }
+
+    document.getElementById('goHomeBtn').addEventListener('click', () => {
+      currentStep = 0;
+      showPopup();
+    });
+
+    // 启动
     updateCountdown();
     setInterval(updateCountdown, 1000);
+    scheduleRandomFirework();
   </script>
 
 </body>
